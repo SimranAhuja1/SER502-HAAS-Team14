@@ -7,12 +7,12 @@
 
 --Supported Systems: MacOS/Linux (Ubuntu/Debian-based distributions)
 
-Core Components:
---SWI-Prolog 9.2+ (base implementation with DCGs)
---Flex 2.6.4 + Bison 3.8.2 (alternative parsing option)
---GNU Make 4.3 (build automation)
---GCC 12.3+ (for potential C extensions)
---Git 2.34+ (version control)
+## Core Components:
+- SWI-Prolog 9.2+ (base implementation with DCGs)
+- Flex 2.6.4 + Bison 3.8.2 (alternative parsing option)
+- GNU Make 4.3 (build automation)
+- GCC 12.3+ (for potential C extensions)
+- Git 2.34+ (version control)
 
 ## Key Features
 
@@ -51,7 +51,7 @@ make haas_compile
 # Single-line execution
 ./haas_runner samples/quantum_calc.haas
 
-## Repository Structure
+## Repository Structure and Language Specification
 
 ```structure
 ├── src/
