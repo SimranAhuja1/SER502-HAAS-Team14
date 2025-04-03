@@ -30,18 +30,7 @@ Ternary operator condition ? true-expr : false-expr
 Nested if-elif-else branching
 for and while loops with break/continue
 
-## Implementation Architecture
 
-Component
-Technology Stack
-Lexical Analysis
-Prolog DCGs + Manual tokenization
-Syntax Parsing
-DCG-based recursive descent
-Intermediate Form
-Abstract Syntax Tree (AST)
-Runtime
-SWI-Prolog semantic evaluator
 
 ## Build & Execution
 
@@ -50,6 +39,17 @@ bash
 make haas_compile
 # Single-line execution
 ./haas_runner samples/quantum_calc.haas
+
+## Implementation Architecture
+```architecture
+| Component         | Technology Stack                       |
+|-------------------|--------------------------------------- |
+| Lexical Analysis  | Prolog DCGs + Manual tokenization      |
+| Syntax Parsing    | DCG-based recursive descent            |
+| Intermediate Form | Abstract Syntax Tree (AST)             |
+| Runtime           | SWI-Prolog semantic evaluator          |
+
+
 
 ## Repository Structure and Language Specification
 
