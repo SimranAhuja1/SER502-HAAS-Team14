@@ -5,7 +5,7 @@
 
 ## System & Toolchain
 
---Supported Systems: MacOS/Linux (Ubuntu/Debian-based distributions)
+- Supported Systems: MacOS/Linux (Ubuntu/Debian-based distributions)
 
 ## Core Components:
 - SWI-Prolog 9.2+ (base implementation with DCGs)
