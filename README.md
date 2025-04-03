@@ -49,7 +49,7 @@ make haas_compile
 | Intermediate Form | Abstract Syntax Tree (AST)             |
 | Runtime           | SWI-Prolog semantic evaluator          |
 
-
+```
 
 ## Repository Structure and Language Specification
 
