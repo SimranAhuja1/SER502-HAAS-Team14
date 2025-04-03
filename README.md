@@ -66,7 +66,7 @@ make haas_compile
 │   ├── spec.pdf         # Formal language specification
 │   └── contribution.txt # Weekly updated roles
 
-
+```
 ## Language Specification
 
 ```prolog
@@ -79,3 +79,4 @@ while λ < 10 do
     λ := λ + √(π^2)
     print(λ)
 end
+```
