@@ -53,7 +53,7 @@ make haas_compile
 
 ## Repository Structure
 
-text
+```structure
 ├── src/
 │   ├── compiler/        # DCG rules and AST generator
 │   └── runtime/         # Evaluation predicates
