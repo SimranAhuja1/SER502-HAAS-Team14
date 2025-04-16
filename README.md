@@ -87,7 +87,7 @@ end
 
 ## To Tokenize
 ```
-read_file_to_string('data/samples/bool_logic.haas', Content, []), string_codes(Content, Codes), tokenize(Codes, Tokens
+read_file_to_string('data/samples/bool_logic.haas', Content, []), string_codes(Content, Codes), tokenize(Codes, Tokens)
 ```
 
 ## To run and execute parser from command line
