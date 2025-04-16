@@ -80,3 +80,18 @@ while λ < 10 do
     print(λ)
 end
 ```
+#   Run instruction for executing parser from the command line.
+- Start the SWI-Prolog Interpreter : swipl
+- Load the tokenizer and Parser Modules : [src/compiler/tokenizer]. [src/compiler/parser].
+- Read the sample program : read_file_to_string('data/samples/bool_logic.haas', Content, [])
+
+## To Tokenize
+```
+read_file_to_string('data/samples/bool_logic.haas', Content, []), string_codes(Content, Codes), tokenize(Codes, Tokens
+```
+
+## To run and execute parser from command line
+```
+read_file_to_string('data/samples/bool_logic.haas', Content, []),   string_codes(Content, Codes),   tokenize(Codes, Tokens),   parse_tokens(Tokens, AST)
+```
+- Exit: halt
