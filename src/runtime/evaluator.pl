@@ -72,7 +72,8 @@ eval_expr(num(N), _, N).
 % Variable reference.
 eval_expr(var(Id), Env, Value) :-
     lookup_env(Id, Env, Value).
-
+% String literal.
+eval_expr(str(S), _, S).
 % Addition.
 eval_expr(add(E1, E2), Env, Result) :-
     eval_expr(E1, Env, V1),
@@ -151,7 +152,13 @@ eval_expr(not(E), Env, true) :-
     eval_expr(E, Env, false), !.
 eval_expr(not(E), Env, false) :-
     eval_expr(E, Env, true), !.
-
+% Ternary conditional expression.
+eval_expr(ternary(Cond, TrueExpr, FalseExpr), Env, Value) :-
+    eval_expr(Cond, Env, CondValue),
+    ( CondValue == true ->
+        eval_expr(TrueExpr, Env, Value)
+    ;   eval_expr(FalseExpr, Env, Value)
+    ).
 %% factorial(+N, -Result)
 % Recursive factorial calculation.
 factorial(0, 1) :- !.
