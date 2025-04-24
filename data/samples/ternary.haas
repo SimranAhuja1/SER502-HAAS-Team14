@@ -1,0 +1,4 @@
+# Ternary Conditional Example
+score := 85;
+result := score > 60 ? when "Pass" => "Fail";
+print(result);

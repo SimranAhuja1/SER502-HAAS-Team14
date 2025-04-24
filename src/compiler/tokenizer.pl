@@ -1,98 +1,106 @@
 % filepath: /Users/harshavardhankuthadi/Desktop/SER502-HAAS-Team14-main/src/compiler/tokenizer.pl
-% tokenizer.pl
-% Author: Harshavardhan Kuthadi
-% Purpose: Tokenizer implementation for the HAAS language using Prolog DCGs.
-% Version: 1.2
-% Date: 2025-04-08
-
-:- module(tokenizer, [tokenize/2]).
-
-:- use_module(library(dcg/basics)).
-
-%% tokenize(+Input, -Tokens)
-% Converts an input string into a list of tokens.
-tokenize(Input, Tokens) :-
-    string_codes(Input, Codes),
-    ( phrase(tokens(Tokens), Codes) ->
-        true
-    ;   format("Error: Tokenization failed for input: ~s~n", [Input]),
-        fail
-    ).
-%% tokens(-Tokens)
-% DCG that processes a list of tokens.
-tokens([]) --> blanks, [].
-tokens(Tokens) --> comment, !, tokens(Tokens).  % Skip comments
-tokens([Token|Rest]) --> blanks, token(Token), !, tokens(Rest).
-
-%% comment//0
-% Skips a comment line starting with '#'.
-comment --> "#", string(_), ("\n" | eos), !.
-
-%% token(-Token)
-% Recognizes individual tokens.
-%
-% Assignment operator: ":="
-token(assign) --> ":=".
-%
-% Ternary operator: "?"
-token(ternary) --> "?".
-%
-% Keyword: when
-token(kw(when)) --> word("when").
-%
-% Arrow operator: "=>"
-token(arrow) --> "=>".
-%
-% Parentheses
-token(lparen) --> "(".
-token(rparen) --> ")".
-%
-% Semicolon
-token(semicolon) --> ";".
-% Arithmetic operators
-token(op('+')) --> "+".
-token(op('-')) --> "-".
-token(op('*')) --> "*".
-token(op('/')) --> "/".
-token(op('^')) --> "^".
-token(op('√')) --> "√".
-token(op('!')) --> "!".
-%
-% Boolean literals
-token(bool(true)) --> "true".
-token(bool(false)) --> "false".
-%
-% Logical operators
-token(op(and)) --> "and".
-token(op(or)) --> "or".
-token(op(not)) --> "not".
-%
-% Other keywords (e.g., while, do, end, if, else, print, logic, fact, rule)
-token(kw(Word)) -->
-    { member(Word, [while, do, end, if, else, print, logic, fact, rule]) },
-    word(WordStr),
-    { atom_string(Word, WordStr) }.
-%
-% Numeric tokens: supports integer or float.
-token(num(N)) --> number(N).
-%
-% Identifiers: start with a letter, followed by letters/digits/underscores.
-token(id(Atom)) --> identifier(Atom).
-
-%% identifier(-Atom)
-% Parses an identifier: begins with a letter, followed by alphanumerics or underscore.
-identifier(Atom) -->
-    [C], { code_type(C, alpha) },
-    identifier_rest(Cs),
-    { atom_codes(Atom, [C|Cs]) }.
-
-identifier_rest([C|Cs]) -->
-    [C], { code_type(C, alnum) ; C = 95 },  % 95 = '_' code
-    identifier_rest(Cs).
-identifier_rest([]) --> [].
-
-%% word(+Expected)
-% Parses a specific keyword or word.
-word(Expected) -->
-    string_without(" \t\n()", Cs),
-    { atom_string(Expected, Cs) }.
+ % tokenizer.pl
+ % Author: Harshavardhan Kuthadi
+ % Purpose: Tokenizer implementation for the HAAS language using Prolog DCGs.
+ % Version: 0.2
+ % Date: 2025-04-10
+ 
+ :- module(tokenizer, [tokenize/2]).
+ 
+ :- use_module(library(dcg/basics)).
+ 
+ %% tokenize(+Input, -Tokens)
+ % Converts an input string into a list of tokens.
+ tokenize(Input, Tokens) :-
+     string_codes(Input, Codes),
+     ( phrase(tokens(Tokens), Codes) ->
+         true
+     ;   format("Error: Tokenization failed for input: ~s~n", [Input]),
+         fail
+     ).
+ %% tokens(-Tokens)
+ % DCG that processes a list of tokens.
+ tokens([]) --> blanks, [].
+ tokens(Tokens) --> comment, !, tokens(Tokens).  % Skip comments
+ tokens([Token|Rest]) --> blanks, token(Token), !, tokens(Rest).
+ 
+ %% comment//0
+ % Skips a comment line starting with '#'.
+ comment --> "#", string(_), ("\n" | eos), !.
+ 
+ %% token(-Token)
+ % Recognizes individual tokens.
+ %
+ % Assignment operator: ":="
+ token(assign) --> ":=".
+ %
+ % Ternary operator: "?"
+ token(ternary) --> "?".
+ %
+ % Keyword: when
+ token(kw(when)) --> word("when").
+ %
+ % Arrow operator: "=>"
+ token(arrow) --> "=>".
+ %
+ % Relational operators
+ token(op('>'))  --> ">".
+ token(op('<'))  --> "<".
+ token(op('='))  --> "=".
+ token(op('!=')) --> "!=".
+ % Parentheses
+ token(lparen) --> "(".
+ token(rparen) --> ")".
+ %
+ % Semicolon
+ token(semicolon) --> ";".
+ % Arithmetic operators
+ token(op('+')) --> "+".
+ token(op('-')) --> "-".
+ token(op('*')) --> "*".
+ token(op('/')) --> "/".
+ token(op('^')) --> "^".
+ token(op('√')) --> "√".
+ token(op('!')) --> "!".
+ %
+ % Boolean literals
+ token(bool(true)) --> "true".
+ token(bool(false)) --> "false".
+ %
+ % Logical operators
+ token(op(and)) --> "and".
+ token(op(or)) --> "or".
+ token(op(not)) --> "not".
+ %
+ % Other keywords (e.g., while, do, end, if, else, print, logic, fact, rule)
+ token(kw(Word)) -->
+     { member(Word, [while, do, end, if, else, print, logic, fact, rule]) },
+     word(WordStr),
+     { atom_string(Word, WordStr) }.
+ %
+ % Numeric tokens: supports integer or float.
+ token(num(N)) --> number(N).
+ %
+ % String literals (double-quoted)
+ token(str(S)) --> "\"", string_without("\"", Cs), "\"",{ string_codes(S, Cs) }.
+ 
+ % Identifiers: start with a letter, followed by letters/digits/underscores.
+ token(id(Atom)) --> identifier(Atom).
+ 
+ %% identifier(-Atom)
+ % Parses an identifier: begins with a letter, followed by alphanumerics or underscore.
+ identifier(Atom) -->
+     [C], { code_type(C, alpha) },
+     identifier_rest(Cs),
+     { atom_codes(Atom, [C|Cs]) }.
+ 
+ identifier_rest([C|Cs]) -->
+     [C], { code_type(C, alnum) ; C = 95 },  % 95 = '_' code
+     identifier_rest(Cs).
+ identifier_rest([]) --> [].
+ 
+ %% word(+Expected)
+ % Parses a specific keyword or word.
+ word(Expected) -->
+     string_without(" \t\n()", Cs),
+     { atom_string(Expected, Cs) }.
