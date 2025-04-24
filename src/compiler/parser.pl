@@ -1,10 +1,7 @@
-% filepath: /Documents/SER502-HAAS-Team14-main/src/compiler/parser.pl
 % parser.pl
-% Author: Simran Ahuja
+
 % Purpose: Parser for HAAS language using DCGs.
 %          Converts a list of tokens into an Abstract Syntax Tree (AST).
-% Version: 1.1
-% Date: 2025-04-12
 
 :- module(parser, [parse_tokens/2]).
 :- use_module(library(dcg/basics)).
@@ -51,7 +48,18 @@ expression_list([Expr|Rest]) -->
     expression(Expr), [op(',')], expression_list(Rest).
 
 % Expression: supports addition, subtraction, and boolean logic.
+% Expression: ternary conditional
+expression(ternary(Cond, TrueExpr, FalseExpr)) -->
+    simple_expression(Cond), [ternary], [kw(when)],
+    expression(TrueExpr), [arrow],
+    expression(FalseExpr).
+
+% Fallback to normal expression
 expression(Expr) -->
+    simple_expression(Expr).
+
+% simple_expression: your existing expression logic
+simple_expression(Expr) -->
     term(T), expression_rest(T, Expr).
 
 expression_rest(Acc, Expr) -->
@@ -62,7 +70,17 @@ expression_rest(Acc, Expr) -->
     logical_op(Op), term(T),
     { NewAcc =.. [Op, Acc, T] },
     expression_rest(NewAcc, Expr).
+expression_rest(Acc, Expr) -->
+    rel_op(Op), term(T),
+    { NewAcc =.. [Op, Acc, T] },
+    expression_rest(NewAcc, Expr).
 expression_rest(Acc, Acc) --> [].
+
+% Relational operators.
+rel_op(gt)  --> [op('>')].
+rel_op(lt)  --> [op('<')].
+rel_op(eq)  --> [op('=')].
+rel_op(neq) --> [op('!=')].
 
 % Addition and subtraction operators.
 add_op(add) --> [op('+')].
@@ -95,8 +113,15 @@ factor(Expr) -->
 factor(Expr) -->
     boolean_expr(Expr).
 factor(Expr) -->
+    string_expr(Expr).
+factor(Expr) -->
     [lparen], expression(Expr), [rparen].
+factor(not(E)) -->
+    [op(not)], factor(E).
 
+% String expression.
+string_expr(str(S)) -->
+    [str(S)].
 % Number expression.
 number_expr(num(N)) -->
     [num(N)].
