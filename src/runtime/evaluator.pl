@@ -8,7 +8,7 @@
 % variable names to their evaluated values. This implementation covers basic arithmetic, assignment, printing,
 % conditional (ternary) evaluation, and while loops.
 
-:- module(evaluator, [eval_program/2]).
+:- module(evaluator, [eval_program/2, eval_statements/3]).  % Single module declaration
 
 :- use_module(library(lists)).
 
