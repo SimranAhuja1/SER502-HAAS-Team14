@@ -43,6 +43,11 @@
  % Arrow operator: "=>"
  token(arrow) --> "=>".
  %
+ % Relational operators
+ token(op('>'))  --> ">".
+ token(op('<'))  --> "<".
+ token(op('='))  --> "=".
+ token(op('!=')) --> "!=".
  % Parentheses
  token(lparen) --> "(".
  token(rparen) --> ")".
@@ -76,6 +81,9 @@
  % Numeric tokens: supports integer or float.
  token(num(N)) --> number(N).
  %
+ % String literals (double-quoted)
+ token(str(S)) --> "\"", string_without("\"", Cs), "\"",{ string_codes(S, Cs) }.
+ 
  % Identifiers: start with a letter, followed by letters/digits/underscores.
  token(id(Atom)) --> identifier(Atom).
  
