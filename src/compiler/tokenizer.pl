@@ -83,6 +83,18 @@
  %
  % String literals (double-quoted)
  token(str(S)) --> "\"", string_without("\"", Cs), "\"",{ string_codes(S, Cs) }.
+
+ % Explicit keyword rules (add these before the identifier rule)
+token(kw(while)) --> "while".
+token(kw(do)) --> "do".
+token(kw(end)) --> "end".
+token(kw(if)) --> "if".
+token(kw(else)) --> "else".
+token(kw(print)) --> "print".
+token(kw(when)) --> "when".
+token(kw(logic)) --> "logic".
+token(kw(fact)) --> "fact".
+token(kw(rule)) --> "rule".
  
  % Identifiers: start with a letter, followed by letters/digits/underscores.
  token(id(Atom)) --> identifier(Atom).
