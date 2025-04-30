@@ -1,4 +1,0 @@
-# Boolean Logic Example
-x := true and false;
-y := not x;
-print(y);
