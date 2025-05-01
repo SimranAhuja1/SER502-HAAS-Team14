@@ -1,178 +1,282 @@
 % evaluator.pl
-% Author: Anadi Aakar Dewan
-% Purpose: Semantic evaluator (runtime) for the HAAS language.
-% Version: 1.0
-% Date: 2025-04-23
-%
-% The evaluator processes an AST (abstract syntax tree) for a HAAS program and maintains an environment mapping 
-% variable names to their evaluated values. This implementation covers basic arithmetic, assignment, printing,
-% conditional (ternary) evaluation, and while loops.
+% Purpose: Runtime evaluator for the HAAS language.
+% Executes the AST produced by the parser.
 
-:- module(evaluator, [eval_program/2, eval_statements/3]).  % Single module declaration
+:- module(evaluator, [evaluate/2]).
 
-:- use_module(library(lists)).
+% evaluate(+AST, -Result)
+% Evaluates the given AST and returns the final result.
+evaluate(program(Statements), Result) :-
+    empty_env(Env),
+    evaluate_statements(Statements, Env, _, Result).
 
-%% eval_program(+AST, -FinalEnv)
-% Evaluates the entire HAAS program represented as an AST.
-% Example AST: program([assign(x, add(num(5), num(3))), print([var(x)])]).
-eval_program(program(Statements), FinalEnv) :-
-    eval_statements(Statements, [], FinalEnv).
+% evaluate_statements(+Statements, +Env, -NewEnv, -Result)
+% Evaluates a list of statements in sequence.
+evaluate_statements([], Env, Env, nil).
+evaluate_statements([Stmt], Env, NewEnv, Result) :-
+    evaluate_statement(Stmt, Env, NewEnv, Result).
+evaluate_statements([Stmt|Rest], Env, FinalEnv, Result) :-
+    evaluate_statement(Stmt, Env, IntermediateEnv, _),
+    evaluate_statements(Rest, IntermediateEnv, FinalEnv, Result).
 
-%% eval_statements(+Statements, +Env, -FinalEnv)
-% Evaluates a list of statements sequentially.
-eval_statements([], Env, Env).
-eval_statements([Stmt|Rest], Env, FinalEnv) :-
-    eval_statement(Stmt, Env, Env1),
-    eval_statements(Rest, Env1, FinalEnv).
+% evaluate_statement(+Statement, +Env, -NewEnv, -Result)
+% Evaluates a single statement.
 
-%% eval_statement(+Stmt, +Env, -NewEnv)
-% Evaluates individual statements.
-%
-% Assignment statement: assign(Id, Expr).
-eval_statement(assign(Id, Expr), Env, NewEnv) :-
-    eval_expr(Expr, Env, Value),
-    update_env(Id, Value, Env, NewEnv).
-    
-% Print statement: print(ExprList).
-eval_statement(print(ExprList), Env, Env) :-
-    eval_expr_list(ExprList, Env, Values),
-    format("Output: ~w~n", [Values]).
+% Assignment
+evaluate_statement(assign(Id, Expr), Env, NewEnv, Value) :-
+    evaluate_expression(Expr, Env, Value),
+    update_env(Env, Id, Value, NewEnv).
 
-% Ternary conditional: ternary(Cond, TrueExpr, FalseExpr).
-eval_statement(ternary(Cond, TrueExpr, FalseExpr), Env, Env) :-
-    eval_expr(Cond, Env, CondValue),
-    ( CondValue == true ->
-        eval_expr(TrueExpr, Env, Result)
-    ;   eval_expr(FalseExpr, Env, Result)
+% Print statement
+evaluate_statement(print(ExprList), Env, Env, nil) :-
+    evaluate_expression_list(ExprList, Env, Values),
+    print_values(Values).
+
+% Ternary conditional
+evaluate_statement(ternary(Cond, TrueExpr, FalseExpr), Env, NewEnv, Value) :-
+    evaluate_expression(Cond, Env, CondValue),
+    (is_truthy(CondValue) ->
+        evaluate_expression(TrueExpr, Env, Value)
+    ;
+        evaluate_expression(FalseExpr, Env, Value)
     ),
-    format("Ternary result: ~w~n", [Result]).
+    NewEnv = Env.
 
-% While loop: while(Cond, Body).
-eval_statement(while(Cond, Body), Env, NewEnv) :-
-    eval_expr(Cond, Env, CondValue),
-    ( CondValue == true ->
-        eval_statements(Body, Env, Env1),
-        eval_statement(while(Cond, Body), Env1, NewEnv)
-    ; NewEnv = Env
+% If-Then-Else statement
+evaluate_statement(if_then_else(Cond, Then, Else), Env, NewEnv, Result) :-
+    evaluate_expression(Cond, Env, CondValue),
+    (is_truthy(CondValue) ->
+        evaluate_statements(Then, Env, NewEnv, Result)
+    ;
+        evaluate_statements(Else, Env, NewEnv, Result)
     ).
 
-%% eval_expr_list(+ExprList, +Env, -Values)
+% If-Then statement
+evaluate_statement(if_then(Cond, Then), Env, NewEnv, Result) :-
+    evaluate_expression(Cond, Env, CondValue),
+    (is_truthy(CondValue) ->
+        evaluate_statements(Then, Env, NewEnv, Result)
+    ;
+        NewEnv = Env, Result = nil
+    ).
+
+% While loop
+evaluate_statement(while(Cond, Body), Env, NewEnv, nil) :-
+    evaluate_while_loop(Cond, Body, Env, NewEnv).
+
+% For loop
+evaluate_statement(for(Init, Limit, Body), Env, NewEnv, nil) :-
+    evaluate_statement(Init, Env, Env1, _),
+    evaluate_for_loop(Init, Limit, Body, Env1, NewEnv).
+
+% Helper for while loop evaluation
+evaluate_while_loop(Cond, Body, Env, NewEnv) :-
+    evaluate_expression(Cond, Env, CondValue),
+    (is_truthy(CondValue) ->
+        % Execute body and get new environment
+        evaluate_statements(Body, Env, Env1, _),
+        % Recursively evaluate with new environment
+        evaluate_while_loop(Cond, Body, Env1, NewEnv)
+    ;
+        % Condition is false, stop looping
+        NewEnv = Env
+    ).
+
+% Helper for for loop evaluation
+evaluate_for_loop(Init, Limit, Body, Env, NewEnv) :-
+    % Extract counter variable from Init statement
+    Init = assign(CounterVar, _),
+    % Get current counter value
+    lookup_env(Env, CounterVar, CurrentValue),
+    % Get limit value
+    evaluate_expression(Limit, Env, LimitValue),
+    % Check if we should continue looping
+    (CurrentValue =< LimitValue ->
+        % Execute loop body
+        evaluate_statements(Body, Env, Env1, _),
+        % Increment counter
+        NewCounterValue is CurrentValue + 1,
+        % Update environment with new counter value
+        update_env(Env1, CounterVar, NewCounterValue, Env2),
+        % Recursive call for next iteration
+        evaluate_for_loop(Init, Limit, Body, Env2, NewEnv)
+    ;
+        % Loop completed
+        NewEnv = Env
+    ).
+
+% evaluate_expression_list(+ExprList, +Env, -ValueList)
 % Evaluates a list of expressions.
-eval_expr_list([], _, []).
-eval_expr_list([E|Rest], Env, [Val|Vals]) :-
-    eval_expr(E, Env, Val),
-    eval_expr_list(Rest, Env, Vals).
+evaluate_expression_list([], _, []).
+evaluate_expression_list([Expr|Rest], Env, [Value|Values]) :-
+    evaluate_expression(Expr, Env, Value),
+    evaluate_expression_list(Rest, Env, Values).
 
-%% eval_expr(+Expr, +Env, -Value)
-% Evaluates an expression.
-%
-% Numeric literals.
-eval_expr(num(N), _, N).
+% evaluate_expression(+Expression, +Env, -Value)
+% Evaluates an expression and returns its value.
 
-% Variable reference.
-eval_expr(var(Id), Env, Value) :-
-    lookup_env(Id, Env, Value).
+% Ternary expression
+evaluate_expression(ternary(Cond, TrueExpr, FalseExpr), Env, Value) :-
+    evaluate_expression(Cond, Env, CondValue),
+    (is_truthy(CondValue) ->
+        evaluate_expression(TrueExpr, Env, Value)
+    ;
+        evaluate_expression(FalseExpr, Env, Value)
+    ).
 
-% Addition.
-eval_expr(add(E1, E2), Env, Result) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    Result is V1 + V2.
+% Numeric literal
+evaluate_expression(num(N), _, N).
 
-% Subtraction.
-eval_expr(sub(E1, E2), Env, Result) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    Result is V1 - V2.
+% String literal
+evaluate_expression(str(S), _, S).
 
-% Multiplication.
-eval_expr(mul(E1, E2), Env, Result) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    Result is V1 * V2.
+% Boolean literal
+evaluate_expression(bool(B), _, B).
 
-% Division.
-eval_expr(div(E1, E2), Env, Result) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    V2 =\= 0,  % Avoid division by zero.
-    Result is V1 / V2.
+% Variable reference
+evaluate_expression(var(Id), Env, Value) :-
+    lookup_env(Env, Id, Value).
 
-% Exponentiation.
-eval_expr(exp(E1, E2), Env, Result) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    Result is V1 ** V2.
+% Not expression
+evaluate_expression(not(Expr), Env, Value) :-
+    evaluate_expression(Expr, Env, ExprValue),
+    (is_truthy(ExprValue) -> Value = false ; Value = true).
 
-% Square root.
-eval_expr(sqrt(E), Env, Result) :-
-    eval_expr(E, Env, V),
-    Result is sqrt(V).
+% Binary operations
+evaluate_expression(add(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    Value is LeftValue + RightValue.
 
-% Factorial.
-eval_expr(fact(E), Env, Result) :-
-    eval_expr(E, Env, N),
-    factorial(N, Result).
+evaluate_expression(sub(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    Value is LeftValue - RightValue.
 
-% Greater than.
-eval_expr(gt(E1, E2), Env, true) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    V1 > V2, !.
-eval_expr(gt(_, _), _, false).
+evaluate_expression(mul(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    Value is LeftValue * RightValue.
 
-% Less than.
-eval_expr(lt(E1, E2), Env, true) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    V1 < V2, !.
-eval_expr(lt(_, _), _, false).
+evaluate_expression(div(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    Value is LeftValue / RightValue.
 
-% Equality.
-eval_expr(eq(E1, E2), Env, true) :-
-    eval_expr(E1, Env, V1),
-    eval_expr(E2, Env, V2),
-    V1 =:= V2, !.
-eval_expr(eq(_, _), _, false).
+evaluate_expression(pow(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    Value is LeftValue ** RightValue.
 
-% Logical AND.
-eval_expr(and(E1, E2), Env, true) :-
-    eval_expr(E1, Env, true),
-    eval_expr(E2, Env, true), !.
-eval_expr(and(_, _), _, false).
+evaluate_expression(sqrt(Expr), Env, Value) :-
+    evaluate_expression(Expr, Env, ExprValue),
+    Value is sqrt(ExprValue).
 
-% Logical OR.
-eval_expr(or(E1, E2), Env, true) :-
-    (eval_expr(E1, Env, true) ; eval_expr(E2, Env, true)), !.
-eval_expr(or(_, _), _, false).
+evaluate_expression(fact(Expr), Env, Value) :-
+    evaluate_expression(Expr, Env, ExprValue),
+    factorial(ExprValue, Value).
 
-% Logical NOT.
-eval_expr(not(E), Env, true) :-
-    eval_expr(E, Env, false), !.
-eval_expr(not(E), Env, false) :-
-    eval_expr(E, Env, true), !.
+% Logical operations
+evaluate_expression(and(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    (is_truthy(LeftValue) ->
+        evaluate_expression(Right, Env, RightValue),
+        Value = RightValue
+    ;
+        Value = false
+    ).
 
-%% factorial(+N, -Result)
-% Recursive factorial calculation.
+evaluate_expression(or(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    (is_truthy(LeftValue) ->
+        Value = true
+    ;
+        evaluate_expression(Right, Env, RightValue),
+        Value = RightValue
+    ).
+
+% Relational operations
+evaluate_expression(eq(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    (LeftValue =:= RightValue -> Value = true ; Value = false).
+
+evaluate_expression(neq(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    (LeftValue =\= RightValue -> Value = true ; Value = false).
+
+evaluate_expression(gt(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    (LeftValue > RightValue -> Value = true ; Value = false).
+
+evaluate_expression(lt(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    (number(LeftValue), number(RightValue) ->
+        (LeftValue < RightValue -> Value = true ; Value = false)
+    ;
+        format('Error: Cannot compare non-numeric values~n'),
+        fail
+    ).
+
+evaluate_expression(gte(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    (LeftValue >= RightValue -> Value = true ; Value = false).
+
+evaluate_expression(lte(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    (LeftValue =< RightValue -> Value = true ; Value = false).
+
+% Helpers
+
+% is_truthy(+Value, -Bool)
+% Determines if a value is considered "truthy" in the language.
+is_truthy(false, false) :- !.
+is_truthy(0, false) :- !.
+is_truthy(_, true).
+
+is_truthy(Value) :-
+    is_truthy(Value, true).
+
+% print_values(+Values)
+% Prints a list of values.
+print_values([]) :- nl.
+print_values([Value|Rest]) :-
+    write(Value),
+    (Rest = [] -> true ; write(' ')),
+    print_values(Rest).
+
+% factorial(+N, -Result)
+% Computes the factorial of N.
 factorial(0, 1) :- !.
-factorial(N, F) :-
+factorial(N, Result) :-
     N > 0,
     N1 is N - 1,
-    factorial(N1, F1),
-    F is N * F1.
+    factorial(N1, SubResult),
+    Result is N * SubResult.
 
-%% Environment Helpers
+% Environment operations
 
-% lookup_env(+Id, +Env, -Value)
-% Looks up variable Id in the environment.
-lookup_env(Id, [Id-Value|_], Value) :- !.
-lookup_env(Id, [_|Rest], Value) :-
-    lookup_env(Id, Rest, Value).
+% empty_env(-Env)
+% Creates an empty environment.
+empty_env([]).
 
-% update_env(+Id, +Value, +Env, -NewEnv)
-% Updates the variable in the environment. If it exists, replace the value; otherwise, add it.
-update_env(Id, Value, Env, NewEnv) :-
-    (   select(Id-_, Env, TempEnv)
-    ->  NewEnv = [Id-Value|TempEnv]
-    ;   NewEnv = [Id-Value|Env]
-    ).
+% lookup_env(+Env, +Id, -Value)
+% Looks up a variable in the environment.
+lookup_env([], Id, _) :-
+    format('Error: Variable ~w not defined~n', [Id]),
+    fail.
+lookup_env([(Id, Value)|_], Id, Value) :- !.
+lookup_env([_|Rest], Id, Value) :-
+    lookup_env(Rest, Id, Value).
+
+% update_env(+Env, +Id, +Value, -NewEnv)
+% Updates a variable in the environment or adds it if not present.
+update_env([], Id, Value, [(Id, Value)]).
+update_env([(Id, _)|Rest], Id, Value, [(Id, Value)|Rest]) :- !.
+update_env([Binding|Rest], Id, Value, [Binding|NewRest]) :-
+    update_env(Rest, Id, Value, NewRest).
