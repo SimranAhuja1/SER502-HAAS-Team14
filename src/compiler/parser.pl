@@ -39,6 +39,26 @@ statement(while(Cond, Body)) -->
     [kw(end)],
     [semicolon].
 
+% If-then-else statement: "if" Expression "then" Statements ["else" Statements] "end"
+statement(if(Cond, Then, Else)) -->
+    [kw(if)], 
+    expression(Cond),
+    [kw(then)],
+    statements(Then),
+    [kw(else)],
+    statements(Else),
+    [kw(end)],
+    [semicolon].
+
+% If-then statement (without else): "if" Expression "then" Statements "end"
+statement(if(Cond, Then, [])) -->
+    [kw(if)],
+    expression(Cond),
+    [kw(then)],
+    statements(Then),
+    [kw(end)],
+    [semicolon].
+
 % For loop: "for" Assignment "to" Expression "do" Statements "end;"
 statement(for(Init, Limit, Body)) -->
     [kw(for)], statement(Init), [kw(to)], expression(Limit), [kw(do)],
