@@ -51,6 +51,15 @@ evaluate_statement(if_then_else(Cond, Then, Else), Env, NewEnv, Result) :-
         evaluate_statements(Else, Env, NewEnv, Result)
     ).
 
+% If statement (matches parsers AST structure)
+evaluate_statement(if(Cond, Then, Else), Env, NewEnv, Result) :-
+    evaluate_expression(Cond, Env, CondValue),
+    (is_truthy(CondValue) ->
+        evaluate_statements(Then, Env, NewEnv, Result)
+    ;
+        evaluate_statements(Else, Env, NewEnv, Result)
+    ).
+
 % If-Then statement
 evaluate_statement(if_then(Cond, Then), Env, NewEnv, Result) :-
     evaluate_expression(Cond, Env, CondValue),
