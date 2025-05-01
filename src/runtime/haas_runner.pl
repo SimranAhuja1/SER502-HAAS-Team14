@@ -1,13 +1,13 @@
+% filepath: main/src/runtime/haas_runner.pl
 % haas_runner.pl
-% Author: Anadi Aakar Dewan
 % Purpose: Main driver for the HAAS language with REPL support.
-% Version: 1.4
-% Date: 2025-04-30
+% Version: 1.5
+% Date: 2025-04-29
 
 :- use_module(library(readutil)).
-:- use_module('../../src/compiler/tokenizer').  % Adjust path as needed.
-:- use_module('../../src/compiler/parser').
-:- use_module('evaluator').
+:- use_module('../../src/compiler/tokenizer').  % Tokenizer module
+:- use_module('../../src/compiler/parser').     % Parser module
+:- use_module('evaluator').                     % Evaluator module
 
 %% main/0
 % Main entry point: run in file mode or REPL mode.
@@ -17,15 +17,16 @@ main :-
         run_file(File)
     ; run_repl ).
 
-
 %% run_file(+File)
 % Reads a HAAS source file, tokenizes, parses, and evaluates it.
 run_file(File) :-
     format("Running file: ~w~n", [File]),
     ( read_file_to_string(File, Content, []) ->
         ( tokenize(Content, Tokens) ->
+            format("Tokens: ~w~n", [Tokens]),  % Debugging output
             ( parse_tokens(Tokens, AST) ->
-                ( eval_program(AST, FinalEnv) ->
+                format("AST: ~w~n", [AST]),  % Debugging output
+                ( evaluate(AST, FinalEnv) ->
                     format("Final Environment: ~w~n", [FinalEnv])
                 ; format("Error: Evaluation failed.~n"), fail )
             ; format("Error: Parsing failed.~n"), fail )
@@ -39,7 +40,6 @@ run_repl :-
     repl_loop([]),
     halt.  % Exit cleanly after the REPL ends.
 
-
 %% repl_loop(+Env)
 % REPL loop that processes user input.
 repl_loop(Env) :-
@@ -52,7 +52,7 @@ repl_loop(Env) :-
             format("Tokens: ~w~n", [Tokens]),  % Debugging output
             ( parse_tokens(Tokens, program(Statements)) ->  % Extract statements from program/1
                 format("AST: program(~w)~n", [Statements]),  % Debugging output
-                ( eval_statements(Statements, Env, NewEnv) ->  % Pass only the statements
+                ( evaluate_statements(Statements, Env, NewEnv, _) ->  % Pass only the statements
                     repl_loop(NewEnv)
                 ; format("Error: Evaluation failed.~n"), repl_loop(Env) )
             ; format("Error: Parsing failed. Ensure your syntax is correct.~n"), repl_loop(Env) )
