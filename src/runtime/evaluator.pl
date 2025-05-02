@@ -3,7 +3,7 @@
 % Executes the AST produced by the parser.
 
 :- module(evaluator, [evaluate/2]).
-
+:- discontiguous evaluate_statement/4.
 % evaluate(+AST, -Result)
 % Evaluates the given AST and returns the final result.
 evaluate(program(Statements), Result) :-
@@ -27,6 +27,13 @@ evaluate_statement(assign(Id, Expr), Env, NewEnv, Value) :-
     evaluate_expression(Expr, Env, Value),
     update_env(Env, Id, Value, NewEnv).
 
+% evaluate_expression_list(+ExprList, +Env, -Values)
+% Evaluates a list of expressions and returns their values.
+evaluate_expression_list([], _, []).
+evaluate_expression_list([Expr|Rest], Env, [Value|Values]) :-
+    evaluate_expression(Expr, Env, Value),
+    evaluate_expression_list(Rest, Env, Values).
+    
 % Print statement
 evaluate_statement(print(ExprList), Env, Env, nil) :-
     evaluate_expression_list(ExprList, Env, Values),
@@ -81,13 +88,10 @@ evaluate_statement(for(Init, Limit, Body), Env, NewEnv, nil) :-
 % Helper for while loop evaluation
 evaluate_while_loop(Cond, Body, Env, NewEnv) :-
     evaluate_expression(Cond, Env, CondValue),
-    (is_truthy(CondValue) ->
-        % Execute body and get new environment
+    (CondValue == true ->
         evaluate_statements(Body, Env, Env1, _),
-        % Recursively evaluate with new environment
         evaluate_while_loop(Cond, Body, Env1, NewEnv)
     ;
-        % Condition is false, stop looping
         NewEnv = Env
     ).
 
@@ -114,12 +118,16 @@ evaluate_for_loop(Init, Limit, Body, Env, NewEnv) :-
         NewEnv = Env
     ).
 
-% evaluate_expression_list(+ExprList, +Env, -ValueList)
-% Evaluates a list of expressions.
-evaluate_expression_list([], _, []).
-evaluate_expression_list([Expr|Rest], Env, [Value|Values]) :-
-    evaluate_expression(Expr, Env, Value),
-    evaluate_expression_list(Rest, Env, Values).
+evaluate_expression(lt(Left, Right), Env, Value) :-
+    evaluate_expression(Left, Env, LeftValue),
+    evaluate_expression(Right, Env, RightValue),
+    
+    (number(LeftValue), number(RightValue) ->
+        (LeftValue < RightValue -> Value = true ; Value = false)
+    ;
+        format('Error: Cannot compare non-numeric values~n'),
+        fail
+    ).
 
 % evaluate_expression(+Expression, +Env, -Value)
 % Evaluates an expression and returns its value.
