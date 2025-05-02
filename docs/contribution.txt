@@ -39,38 +39,8 @@ Responsibility:
 
 
 Future Plan
-Harshavardhan Kuthadi : REPL Development
-Goal: Build an interactive HAAS REPL for users to experiment with code.
-Responsibilities:
-- Implement the Read-Eval-Print Loop:
-- Input handling
-- Tokenize + Parse + Evaluate pipeline
-- Maintain session state (e.g., variable assignments)
-- Display outputs and handle basic user errors
+- Improve error messages to support beginner learning.
+- Implement Logic programming
+- Exapnd interactive learning lessons including rest of syntax.
 
-Anadi Aakar Dewan: Gamified Learning Engine
-Goal: Create and manage challenge modules (logic, math, algorithms).
-Responsibilities:
-- Design a framework for coding exercises:
-- Load task instructions
-- Verify user-submitted solutions (compare outputs or run test cases)
-- Implement sample challenges:
-- Factorial, primes, sorting, truth tables
-- Integrate with REPL or separate UI module
-
-Simran Ahuja: Guided Problem Solver
-Goal: Break problems into learning steps for users.
-Responsibilities:
-- Build a guided step-by-step engine:
-- E.g., first write comparison logic → then swap logic → finally full sorting
-- Track progress and provide feedback at each stage
-- Use simple DSL or structured steps to define exercises
-
-Adishesh Gonibeed Ravishankar: Error Feedback System
-Goal: Improve error messages to support beginner learning.
-Responsibilities:
-- Catch errors during tokenization, parsing, or evaluation
-- Write user-friendly messages with suggestions
-- E.g., "x" not defined → Did you forget to assign it?
-- Highlight the error location if possible (line/column)
 
