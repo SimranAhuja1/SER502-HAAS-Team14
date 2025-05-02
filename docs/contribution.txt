@@ -39,8 +39,9 @@ Responsibility:
 
 
 Future Plan
+
+- Exapnd interactive learning lessons including rest of syntax.
 - Improve error messages to support beginner learning.
 - Implement Logic programming
-- Exapnd interactive learning lessons including rest of syntax.
 
 
