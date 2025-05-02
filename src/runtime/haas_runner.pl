@@ -26,8 +26,8 @@ run_file(File) :-
             format("Tokens: ~w~n", [Tokens]),  % Debugging output
             ( parse_tokens(Tokens, AST) ->
                 format("AST: ~w~n", [AST]),  % Debugging output
-                ( evaluate(AST, FinalEnv) ->
-                    format("Final Environment: ~w~n", [FinalEnv])
+                ( evaluate(AST, _) ->
+                    true  % Do nothing after evaluation
                 ; format("Error: Evaluation failed.~n"), fail )
             ; format("Error: Parsing failed.~n"), fail )
         ; format("Error: Tokenization failed.~n"), fail )
