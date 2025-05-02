@@ -72,6 +72,8 @@ expression_list([Expr|Rest]) -->
 
 % Expression: supports addition, subtraction, and boolean logic.
 expression(Expr) -->
+    ternary_expression(Expr).
+expression(Expr) -->
     simple_expression(Expr).
 expression(Expr) -->
     bool_term(T), bool_rest(T, Expr).
@@ -79,7 +81,9 @@ expression(Expr) -->
 % simple_expression: your existing expression logic
 simple_expression(Expr) -->
     term(T), expression_rest(T, Expr).
-
+% Ternary expression: "Condition ? when TrueExpr => FalseExpr"
+ternary_expression(ternary(Cond, TrueExpr, FalseExpr)) -->
+    simple_expression(Cond), [ternary], [kw(when)], simple_expression(TrueExpr), [arrow], simple_expression(FalseExpr).
 expression_rest(Acc, Expr) -->
     add_op(Op), term(T),
     { NewAcc =.. [Op, Acc, T] },
