@@ -32,10 +32,6 @@ for and while loops with break/continue
 
 
 
-## Build & Execution
-
-bash
-
 # Single-line execution
 ./run_haas.sh data/samples/arithmetic.haa
 ## Implementation Architecture
