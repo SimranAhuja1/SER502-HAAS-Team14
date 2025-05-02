@@ -50,13 +50,16 @@ token(kw(for)) --> word("for").
 token(kw(to)) --> word("to").
 %
 % Relational operators
+token(op('>=')) --> ">=".  % Added greater than or equal operator
+token(op('<=')) --> "<=".  % Added less than or equal operator
+token(op('==')) --> "==".  % Added equality operator
+token(op('!=')) --> "!=".
 token(op('>'))  --> ">".
 token(op('<'))  --> "<".
 token(op('='))  --> "=".
-token(op('==')) --> "==".  % Added equality operator
-token(op('!=')) --> "!=".
-token(op('>=')) --> ">=".  % Added greater than or equal operator
-token(op('<=')) --> "<=".  % Added less than or equal operator
+
+
+
 %
 % Parentheses
 token(lparen) --> "(".
