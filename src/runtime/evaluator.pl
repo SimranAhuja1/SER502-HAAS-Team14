@@ -2,8 +2,24 @@
 % Purpose: Runtime evaluator for the HAAS language.
 % Executes the AST produced by the parser.
 
-:- module(evaluator, [evaluate/2]).
+:- module(evaluator, [evaluate/2, set_output_file/1, clear_output_file/0]).
+
+% Dynamic predicate for output file and management predicates ===
+:- dynamic output_file/1.
+
+% set_output_file(+FilePath)
+% Sets the file to which print output will be written in addition to the console
+set_output_file(FilePath) :-
+    retractall(output_file(_)),
+    assertz(output_file(FilePath)).
+
+% clear_output_file
+% Clears any output file setting, reverting to console-only output
+clear_output_file :-
+    retractall(output_file(_)).
+
 :- discontiguous evaluate_statement/4.
+
 % evaluate(+AST, -Result)
 % Evaluates the given AST and returns the final result.
 evaluate(program(Statements), Result) :-
@@ -259,13 +275,41 @@ is_truthy(_, true).
 is_truthy(Value) :-
     is_truthy(Value, true).
 
+% print_values to support file output ===
 % print_values(+Values)
-% Prints a list of values.
-print_values([]) :- nl.
-print_values([Value|Rest]) :-
+% Prints a list of values to console and/or file if specified
+print_values(Values) :-
+    % Always print to console
+    print_values_to_console(Values),
+    % Check if we should also print to file
+    (output_file(FilePath) ->
+        print_values_to_file(Values, FilePath)
+    ;
+        true
+    ).
+
+% print_values_to_console(+Values)
+% Helper to print values to the console
+print_values_to_console([]) :- nl.
+print_values_to_console([Value|Rest]) :-
     write(Value),
     (Rest = [] -> true ; write(' ')),
-    print_values(Rest).
+    print_values_to_console(Rest).
+
+% print_values_to_file(+Values, +FilePath)
+% Helper to print values to the specified file
+print_values_to_file(Values, FilePath) :-
+    open(FilePath, append, Stream),
+    print_values_to_stream(Values, Stream),
+    close(Stream).
+
+% print_values_to_stream(+Values, +Stream)
+% Helper to print values to the given stream
+print_values_to_stream([], Stream) :- nl(Stream).
+print_values_to_stream([Value|Rest], Stream) :-
+    write(Stream, Value),
+    (Rest = [] -> true ; write(Stream, ' ')),
+    print_values_to_stream(Rest, Stream).
 
 % factorial(+N, -Result)
 % Computes the factorial of N.
