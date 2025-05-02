@@ -3,7 +3,11 @@ Responsibility:
 - tokenize/2
 - tokens//1 and handling comments
 - Error handling/logging during tokenization
-Goal: Ensure tokenizer’s control flow works and all tokens are processed correctly.
+- Added interface to educate grammar function
+- Added ternary sample
+- Added tokenizer with all grammar
+- Added changes in evaluator
+
 Anadi Aakar Dewan: Token Definitions
 Responsibility:
 - Define and maintain DCG rules for all tokens in token//1
@@ -11,19 +15,27 @@ Responsibility:
 - Numbers
 - Operators (e.g., :=, +, -, etc.)
 - Keywords (print, if, etc.)
-Goal: Comprehensive and accurate token recognition
+- Created evaluator.pl
+- Added REPL Feature
+- Bug fixes
+
 Simran Ahuja: Parser Statements & Program Structure
 Responsibility:
 - parse_tokens/2
 - program//1, statements//1, statement//1
 - Handle constructs like assignment, print, etc.
-Goal: High-level program parsing into AST components
+- Added file output functionality to print statements
+- Fixed parser with grammer
+- Added looping sample.
+
 Adishesh Gonibeed Ravishankar: Expressions & Evaluation Logic
 Responsibility:
 - expression//1, term//1, factor//1, etc.
 - Handle arithmetic expressions, parentheses, precedence
 - Handle future expression types (e.g., boolean, comparisons)
-Goal: Build ASTs for complex expressions
+- Created haas_runner.pl which runs the program.
+- Created shell script run_haas.sh to run from a single command.
+- Added sample file if-test.haas to check if else.
 
 
 Future Plan
@@ -61,3 +73,4 @@ Responsibilities:
 - Write user-friendly messages with suggestions
 - E.g., "x" not defined → Did you forget to assign it?
 - Highlight the error location if possible (line/column)
+
