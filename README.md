@@ -35,11 +35,9 @@ for and while loops with break/continue
 ## Build & Execution
 
 bash
-# Single-line build command
-make haas_compile
-# Single-line execution
-./haas_runner samples/quantum_calc.haas
 
+# Single-line execution
+./run_haas.sh data/samples/arithmetic.haa
 ## Implementation Architecture
 ```architecture
 | Component         | Technology Stack                       |
@@ -55,17 +53,23 @@ make haas_compile
 
 ```structure
 ├── src/
-│   ├── compiler/        # DCG rules and AST generator
-│   └── runtime/         # Evaluation predicates
+│   ├── compiler/        
+│   │   ├── tokenizer.pl   # Lexical analysis and token generation
+│   │   └── parser.pl      # DCG rules and AST generation
+│   └── runtime/         
+│       ├── evaluator.pl   # Expression evaluation and environment handling
+│       └── haas_runner.pl # Main REPL and file execution handler
 ├── data/
-│   └── samples/         # 5+ test programs covering:
-│       ├── bool_logic.haas
-│       ├── matrix_ops.haas
-│       └── nested_loops.haas
-├── doc/
-│   ├── spec.pdf         # Formal language specification
-│   └── contribution.txt # Weekly updated roles
-
+│   └── samples/         
+│       ├── arithmetic.haas # Basic arithmetic operations
+│       ├── bool_logic.haas # Boolean expressions and logic
+│       ├── if_test.haas    # Conditional statements
+│       ├── looping.haas    # While and for loops
+│       └── ternary.haas    # Ternary operations
+├── docs/
+│   ├── contribution.txt  # Team member roles and responsibilities
+│   └── HAAS Language Grammar Specifications.pdf #Specs 
+└── run_haas.sh          # Shell script for executing HAAS programs
 ```
 ## Language Specification
 
@@ -83,5 +87,63 @@ end
 #   Run instruction using shell script run_haas.sh
 - chmod +x run_haas.sh
 - ./run_haas.sh data/samples/bool_logic.haas 
+
+
+# Haas File Output in Prolog
+
+## Command Explanation
+
+The following Prolog command processes a Haas program and directs its output to a file:
+
+```prolog
+?- read_file_to_string('data/samples/arithmetic.haas', Source, []), 
+   tokenize(Source, Tokens), 
+   parse_tokens(Tokens, AST), 
+   set_output_file('output.txt'), 
+   evaluate(AST, *), 
+   clear_output_file.
+```
+
+This command allows you to run a Haas program within Prolog and capture its output in a text file rather than displaying it in the console.
+
+
+# HAAS Language Guide
+
+## Overview
+
+This guide explains how to use the HAAS language implementation, including the enhanced output file functionality and interactive learning features. The HAAS interpreter provides both file execution and an interactive REPL with built-in tutorials.
+
+
+
+## REPL Mode
+
+### Launching the REPL
+
+To start the interactive REPL (Read-Eval-Print Loop), simply run the script without any arguments:
+
+```bash
+./run_haas.sh
+```
+
+This will launch the HAAS REPL with the welcome message and provide access to all REPL features.
+
+### Interactive Learning Modules
+
+The REPL includes built-in interactive tutorials to help you learn HAAS. To access the teaching mode:
+
+```
+> teach;
+```
+
+This will present a menu of tutorial topics:
+1. Basic Syntax and Assignment
+2. Arithmetic Operations
+3. Boolean Logic
+4. Control Flow (if/while)
+5. Facts and Logic Blocks
+6. Exit Teaching Mode
+
+Each tutorial provides step-by-step guidance with examples you can try directly in the REPL.
+
 
 
