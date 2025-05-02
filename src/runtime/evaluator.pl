@@ -2,7 +2,14 @@
 % Purpose: Runtime evaluator for the HAAS language.
 % Executes the AST produced by the parser.
 
-:- module(evaluator, [evaluate/2, set_output_file/1, clear_output_file/0]).
+:- module(evaluator, [
+    evaluate/2, 
+    evaluate_statements/4,
+    empty_env/1,
+    update_env/4,
+    lookup_env/3,
+    set_output_file/1, 
+    clear_output_file/0]).
 
 % Dynamic predicate for output file and management predicates ===
 :- dynamic output_file/1.
