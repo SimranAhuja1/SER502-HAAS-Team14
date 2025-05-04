@@ -82,7 +82,11 @@ end
 ```
 #   Run instruction using shell script run_haas.sh
 - chmod +x run_haas.sh
-- ./run_haas.sh data/samples/bool_logic.haas 
+- ./run_haas.sh <Sample File path>
+- Example : 
+``` 
+./run_haas.sh data/samples/demo.haas 
+```
 
 
 # Haas File Output in Prolog
