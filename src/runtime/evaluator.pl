@@ -279,8 +279,8 @@ is_truthy(false, false) :- !.
 is_truthy(0, false) :- !.
 is_truthy(_, true).
 
-is_truthy(Value) :-
-    is_truthy(Value, true).
+is_truthy(true).
+is_truthy(N) :- number(N), N =\= 0.
 
 % print_values to support file output ===
 % print_values(+Values)
