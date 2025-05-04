@@ -145,5 +145,5 @@ This will present a menu of tutorial topics:
 
 Each tutorial provides step-by-step guidance with examples you can try directly in the REPL.
 
-
+Youtube Video Presentation Link : https://www.youtube.com/watch?v=tINKwjqkrE0
 
