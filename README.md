@@ -1,10 +1,10 @@
-# SER502-HAAS-Team14
+#HAAS Heuristic Algorithmic Analysis System Programming Language
 
 - HAAS Programming Language 
 - HAAS (Heuristic Algorithmic Analysis System) is a logic-driven programming language built using Prolog's Definite Clause Grammars (DCGs), designed for advanced mathematical computation and data manipulation. It combines Prolog's native pattern matching with enhanced numerical capabilities for algorithmic problem solving.
 
 ## System & Toolchain
-
+https://github.com/SimranAhuja1/HAAS-Heuristic-Algorithmic-Analysis-System-Programming-Language/tree/main
 - Supported Systems: MacOS/Linux (Ubuntu/Debian-based distributions)
 
 ## Core Components:
